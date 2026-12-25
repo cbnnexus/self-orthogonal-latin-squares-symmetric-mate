@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Independent check of the two compact certificates in this repository, written from the definitions of a difference matrix and of
+"""Independent check of the compact certificates in this repository, written from the definitions of a difference matrix and of
 holey orthogonal Latin squares.  It uses check_2solssom.py, the definition-level checker.
 
   python -I verify.py            (or: python -I -S verify.py)
@@ -25,6 +25,10 @@ v = 65  (certificate_65.json):  builds the 56 columns (4 seeds, swap, powers of 
       coset of H together with the point 64 carries a subsquare of order 9 in all five
       squares (so the order-65 squares are that frame with 2-SOLSSOM(9)s filled in);
     * the full file passes check_2solssom.check.
+v = 123  (certificate_123.json):  calls check_123.py, which develops the eight seed tuples
+  into a 2-HSOLSSOM of type 8^13 18^1 in orthogonal-array form, checks it from the
+  definition, fills the holes, compares with squares_123.json and checks the five
+  squares from the definition; the file is then also given to check_2solssom.check.
 Exit code 0 only if everything holds.
 """
 import itertools
@@ -267,11 +271,26 @@ def check_65():
     need(ok, "each hole plus the point 64 is a subsquare of order 9 in all five filed squares")
 
 
+# ------------------------------------------------------------------ v = 123
+def check_123():
+    print("v = 123")
+    import check_123 as c123
+    sq = os.path.join(HERE, "squares_123.json")
+    ce = os.path.join(HERE, "certificate_123.json")
+    need(c123.selftest(sq, ce), "self-test of check_123 (true examples accepted, damaged squares and seeds refused)")
+    need(c123.run(sq, ce), "order 123: frame of type 8^13 18^1 from the eight seeds, filling, comparison with "
+                           "squares_123.json, and the check from the definition")
+    filed = load("squares_123.json")
+    okf, msg = check_2solssom(filed, 123)
+    need(okf, "squares_123.json: " + msg)
+
+
 if __name__ == "__main__":
     from check_2solssom import selftest
     if not selftest():
         FAILS.append("self-test of check_2solssom")
     check_135()
     check_65()
+    check_123()
     print("ALL CHECKS PASSED" if not FAILS else "FAILED: %d check(s)" % len(FAILS))
     sys.exit(0 if not FAILS else 1)

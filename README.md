@@ -1,17 +1,18 @@
-# Two self-orthogonal Latin squares with a symmetric orthogonal mate, of orders 65 and 135
+# Two self-orthogonal Latin squares with a symmetric orthogonal mate, of orders 65, 123 and 135
 
 Christopher Nelson · Multitude Observatory - Multipass AI LLC · [ORCID](https://orcid.org/0009-0008-1359-2574)
 
 A 2-SOLSSOM(v) is a set of five mutually orthogonal Latin squares of order v of the form A1, A1^T, A2, A2^T, S in which S is symmetric: two self-orthogonal Latin squares, their transposes, and a symmetric orthogonal mate. Theorem 5 of [A. Miller, I. Valkov and R. J. R. Abel, Combinatorial Solutions to the Social Golfer Problem and the Social Golfer Problem with Adjacent Group Sizes, Symmetry 18(2) (2026), 269](https://www.mdpi.com/2073-8994/18/2/269) states that a 2-SOLSSOM(v) exists for every odd v except v = 3 and 5, and possibly except v in {15, 21, 33, 39, 45, 51, 65, 87, 123, 135}.
 
-This repository gives an explicit 2-SOLSSOM(65) and an explicit 2-SOLSSOM(135). We have not found either in the literature we could reach, and we make no claim of priority.
+This repository gives an explicit 2-SOLSSOM(65), an explicit 2-SOLSSOM(123) and an explicit 2-SOLSSOM(135). We have not found any of them in the literature we could reach, and we make no claim of priority.
 
-| v | Squares | Built from | Seed columns | Idempotent |
+| v | Squares | Built from | Seeds | Idempotent |
 |---:|---|---|---:|---|
 | 65 | `squares_65.json` | a holey difference matrix over Z_4^3 with hole 2 Z_4^3 (five holey squares of type 8^8), one more point, and a 2-SOLSSOM(9) on each hole with that point | 4 | yes |
+| 123 | `squares_123.json` | five holey squares of type 8^13 18^1 on (Z_13 x F_2^3) and 18 further points, one more point, and a 2-SOLSSOM(9) or 2-SOLSSOM(19) on each hole with that point | 8 | yes |
 | 135 | `squares_135.json` | a (135, 7; 1) difference matrix over Z_5 x Z_3^3 | 7 | yes |
 
-In both, an involution of the seven rows of the difference matrix fixes one row and exchanges the other six in pairs, and maps the set of columns to itself. That is the method recalled just above Theorem 5 in the paper cited: for odd v, a (v, 7; 1) difference matrix with such an involution gives a 2-SOLSSOM(v). The fixed row gives S, and each exchanged pair of rows gives a square and its transpose. Order 65 uses the same idea with a hole.
+For 65 and 135, an involution of the seven rows of the difference matrix fixes one row and exchanges the other six in pairs, and maps the set of columns to itself. That is the method recalled just above Theorem 5 in the paper cited: for odd v, a (v, 7; 1) difference matrix with such an involution gives a 2-SOLSSOM(v). The fixed row gives S, and each exchanged pair of rows gives a square and its transpose. Order 65 uses the same idea with a hole. Order 123 uses the same involution on a set of 7-tuples that is not a difference matrix over one group, because its 18 further points are moved in another way.
 
 ## Reproduction
 
@@ -21,9 +22,11 @@ Run `python -I -S verify.py` with Python 3.8 or later. It uses only the standard
 
 `verify.py` runs that self-test and then, for each order,
 
-1. rebuilds the difference matrix from the certificate file and checks from the definition that every pair of rows gives every group element (for v = 65: every element outside the hole) exactly once as a difference, and that the row involution maps the set of columns to itself;
+1. rebuilds the difference matrix (for v = 123: the set of 7-tuples) from the certificate file and checks from the definition that every pair of rows gives every group element (for v = 65: every element outside the hole) exactly once as a difference, or for v = 123 that every pair of positions holds every ordered pair of points from different holes exactly once, and that the involution maps the set to itself;
 2. develops it into squares and compares them with the squares file;
 3. runs the check from the definition on the squares file.
+
+For order 123 these steps are in `check_123.py`, which has a second, separately written check from the definition and its own self-test; `python -I -S check_123.py` runs it alone.
 
 ## Order 135
 
@@ -50,15 +53,32 @@ The four seed columns, their images under the row involution, and the images of 
 
 Each coset of H together with the point 64 is then filled with a 2-SOLSSOM(9), the same point 64 serving all eight. `verify.py` checks that the squares file agrees with the developed squares on every cell outside the holes, and that each coset with the point 64 carries a subsquare of order 9 in all five squares.
 
+## Order 123
+
+The points 0, ..., 103 are 8q + x with q in Z_13 and x in F_2^3, written as a number of three bits. They form 13 groups of 8 points, one for each q. The points 104, ..., 121 form a 14th group H of 18 points, and 122 is one further point. A tuple has seven positions: row, column, A1, A1^T, A2, A2^T, S, numbered 0 to 6.
+
+`certificate_123.json` gives eight seed tuples, numbered k = 0, ..., 7. Position a of seed k is the point 8 `mod13[k][a]` + `binary[k][a]`, or a point of H where both entries are -1 (position 6 of seed 1, and position 0 of seeds 2 to 7).
+
+Each seed is developed with r in {0, 1, 2}, j in {0, 1, 2}, t in {0, 1}, b in F_2^3 and z in Z_13, all independent, except that seed 0 takes r = 0 only:
+
+* the entry of position a < 6 goes to position ((a + 2r) mod 6) XOR t, and position 6 stays. So r rotates the three pairs of positions (0,1), (2,3), (4,5), and t exchanges the two positions inside every pair;
+* a point 8q + x becomes 8((3^j q + z) mod 13) + (x XOR b);
+* the point of H becomes 104 + 6g + 2j + (e XOR β), where g = r and e = 0 for seed 1, g = floor((k - 2)/2) and e = k mod 2 for seeds k ≥ 2, and β is the lowest bit of b when g is 0 or 1 and the middle bit of b when g = 2.
+
+This gives 624 + 7 · 1872 = 13,728 = 122^2 - 13 · 8^2 - 18^2 different tuples. For each of the 21 pairs of positions, the tuples hold every ordered pair of points from different groups exactly once, and no pair from the same group. The set is mapped to itself by t. So the tuples are five mutually orthogonal holey Latin squares of the form A, A^T, B, B^T, S with S symmetric, whose holes are the 14 groups (a 2-HSOLSSOM of type 8^13 18^1).
+
+Each group together with the point 122 is then filled with a 2-SOLSSOM(9) or a 2-SOLSSOM(19), the same point 122 serving all 14. Number the points of the group in increasing order 0, 1, ..., followed by 122, and read the numbers as elements of the field: modulo 19 for H, and a + 3b as a + b i in F_9 = F_3[i], i^2 = -1, for the others. The tuples are (u + c v) for all u and v in the field, with c = 1, -1, i, -i, 1 + i, -1 - i, 0 in the seven positions over F_9 and c = 1, -1, 2, -2, 3, -3, 0 over F_19. The tuple with 122 in every position is taken once. That makes 13,728 + 13 · 80 + 360 + 1 = 123^2 tuples, and the tuple (row, column, a, a', b, b', s) puts a in A1, a' in A1^T, b in A2, b' in A2^T and s in S at that cell.
+
 ## Files
 
-* `squares_65.json`, `squares_135.json`: the arrays `A1`, `A2` and `S`, each a list of rows; A1^T and A2^T are their transposes.
-* `certificate_65.json`, `certificate_135.json`: the seed columns and the maps that generate the difference matrices.
+* `squares_65.json`, `squares_123.json`, `squares_135.json`: the arrays `A1`, `A2` and `S`, each a list of rows; A1^T and A2^T are their transposes.
+* `certificate_65.json`, `certificate_135.json`: the seed columns and the maps that generate the difference matrices. `certificate_123.json`: the eight seed tuples.
 * `check_2solssom.py`: the check from the definition.
+* `check_123.py`: the check of order 123 (the tuples from the seeds, the filling, and the squares from the definition).
 * `verify.py`: the full check described above.
 
 ## Scope
 
-These are finite existence certificates for the orders 65 and 135 only. Nothing here concerns the other orders in the list of Theorem 5. The verification is an exhaustive count in Python, with no formal proof in a proof assistant. That the two orders were undecided rests on the paper cited above, as read on 25 December 2026.
+These are finite existence certificates for the orders 65, 123 and 135 only. Nothing here concerns the other orders in the list of Theorem 5. The verification is an exhaustive count in Python, with no formal proof in a proof assistant. That the three orders were undecided rests on the paper cited above, as read on 25 December 2026. We make no statement about whether the holey squares of types 8^8 and 8^13 18^1 are new.
 
-**Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini and Claude. Both sets of squares were found by a Gemini session. A Claude session then wrote its own checker from the definition, `check_2solssom.py` and `verify.py`, and checked both directly. This repository is a public collection of certificates without external peer review.
+**Project credit** - [Christopher Nelson](https://orcid.org/0009-0008-1359-2574), Multitude Observatory - Multipass AI LLC. The constructions, code, documentation and computational checks were produced by AI sessions using Gemini, GPT and Claude. The squares of orders 65 and 135 were found by a Gemini session, and those of order 123 by a GPT session. Claude sessions then wrote their own checkers from the definition, `check_2solssom.py`, `verify.py` and `check_123.py`, and checked all three directly. This repository is a public collection of certificates without external peer review.
