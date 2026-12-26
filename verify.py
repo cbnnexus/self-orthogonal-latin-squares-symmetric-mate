@@ -25,6 +25,11 @@ v = 65  (certificate_65.json):  builds the 56 columns (4 seeds, swap, powers of 
       coset of H together with the point 64 carries a subsquare of order 9 in all five
       squares (so the order-65 squares are that frame with 2-SOLSSOM(9)s filled in);
     * the full file passes check_2solssom.check.
+v = 87   (certificate_87.json):   calls check_87.py, which develops the eleven seed tuples
+  into a 2-HSOLSSOM of type 6^13 8^1 (checked both as 7-tuples and as five partial 86x86
+  holey squares), fills the holes over F_7 and F_9 with point 86, compares with
+  squares_87.json and checks the five squares from the definition; the file is then
+  also given to check_2solssom.check.
 v = 123  (certificate_123.json):  calls check_123.py, which develops the eight seed tuples
   into a 2-HSOLSSOM of type 8^13 18^1 in orthogonal-array form, checks it from the
   definition, fills the holes, compares with squares_123.json and checks the five
@@ -271,6 +276,20 @@ def check_65():
     need(ok, "each hole plus the point 64 is a subsquare of order 9 in all five filed squares")
 
 
+# ------------------------------------------------------------------ v = 87
+def check_87():
+    print("v = 87")
+    import check_87 as c87
+    sq = os.path.join(HERE, "squares_87.json")
+    ce = os.path.join(HERE, "certificate_87.json")
+    need(c87.selftest(sq, ce), "self-test of check_87 (14 damaged square/frame controls refused)")
+    need(c87.run(sq, ce), "order 87: frame of type 6^13 8^1 from the eleven seeds, filling, comparison with "
+                          "squares_87.json, and the check from the definition")
+    filed = load("squares_87.json")
+    okf, msg = check_2solssom(filed, 87)
+    need(okf, "squares_87.json: " + msg)
+
+
 # ------------------------------------------------------------------ v = 123
 def check_123():
     print("v = 123")
@@ -291,6 +310,7 @@ if __name__ == "__main__":
         FAILS.append("self-test of check_2solssom")
     check_135()
     check_65()
+    check_87()
     check_123()
     print("ALL CHECKS PASSED" if not FAILS else "FAILED: %d check(s)" % len(FAILS))
     sys.exit(0 if not FAILS else 1)
