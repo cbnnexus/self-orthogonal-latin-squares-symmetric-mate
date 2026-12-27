@@ -4,6 +4,12 @@ holey orthogonal Latin squares.  It uses check_2solssom.py, the definition-level
 
   python -I verify.py            (or: python -I -S verify.py)
 
+v = 33   (certificate_33.json):   calls check_33.py, which develops the three-row
+  sign-twisted translation certificate into 1,089 7-tuples forming a swap-closed
+  OA(1089, 7, 33, 2), checks all 21 projections and swap closure, verifies the raw
+  squares and diagonal permutations, applies diagonal relabeling to obtain an idempotent
+  2-SOLSSOM(33), compares with squares_33.json and checks the five squares from the
+  definition; the file is then also given to check_2solssom.check.
 v = 135  (certificate_135.json):  builds the 7 x 135 array D over G = Z_5 x Z_3^3 that the
   claim describes (the zero column, 7 seed columns and their row-swapped images, each
   translated by the 9 vectors (L_r w)_r, w in Z_3^2) and checks
@@ -57,6 +63,20 @@ def need(cond, text):
 def load(name):
     with open(os.path.join(HERE, name), "r", encoding="utf-8") as fh:
         return json.load(fh)
+
+
+# ------------------------------------------------------------------ v = 33
+def check_33():
+    print("v = 33")
+    import check_33 as c33
+    sq = os.path.join(HERE, "squares_33.json")
+    ce = os.path.join(HERE, "certificate_33.json")
+    need(c33.selftest(sq, ce), "self-test of check_33 (positive controls, 12 square controls, 132 digit & 4 param mutations refused)")
+    need(c33.run(sq, ce), "order 33: sign-twisted OA(1089, 7, 33, 2) from 3-row certificate, diagonal relabeling, "
+                          "comparison with squares_33.json, and the check from the definition")
+    filed = load("squares_33.json")
+    okf, msg = check_2solssom(filed, 33)
+    need(okf, "squares_33.json: " + msg)
 
 
 # ------------------------------------------------------------------ v = 135
@@ -308,6 +328,7 @@ if __name__ == "__main__":
     from check_2solssom import selftest
     if not selftest():
         FAILS.append("self-test of check_2solssom")
+    check_33()
     check_135()
     check_65()
     check_87()
