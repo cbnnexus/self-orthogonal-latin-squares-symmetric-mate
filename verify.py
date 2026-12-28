@@ -10,6 +10,12 @@ v = 33   (certificate_33.json):   calls check_33.py, which develops the three-ro
   squares and diagonal permutations, applies diagonal relabeling to obtain an idempotent
   2-SOLSSOM(33), compares with squares_33.json and checks the five squares from the
   definition; the file is then also given to check_2solssom.check.
+v = 39   (certificate_39.json):   calls check_39.py, which checks the five stored squares
+  from the definition, rebuilds the 1,521 7-tuples from the three layers of tables
+  (T, R, S, A) over F_3 x F_13, checks all 21 pairs of positions and the closure under
+  exchanging positions 0-1, 2-3, 4-5, relabels each square by its diagonal, compares
+  with squares_39.json, and refuses damaged squares and every single-entry change of
+  the certificate; the file is then also given to check_2solssom.check.
 v = 135  (certificate_135.json):  builds the 7 x 135 array D over G = Z_5 x Z_3^3 that the
   claim describes (the zero column, 7 seed columns and their row-swapped images, each
   translated by the 9 vectors (L_r w)_r, w in Z_3^2) and checks
@@ -77,6 +83,22 @@ def check_33():
     filed = load("squares_33.json")
     okf, msg = check_2solssom(filed, 33)
     need(okf, "squares_33.json: " + msg)
+
+
+# ------------------------------------------------------------------ v = 39
+def check_39():
+    print("v = 39")
+    import check_39 as c39
+    sq = os.path.join(HERE, "squares_39.json")
+    ce = os.path.join(HERE, "certificate_39.json")
+    need(c39.main(["check_39.py", sq, ce]) == 0,
+         "order 39: the five squares from the definition, the OA(1521, 7, 39, 2) rebuilt from the three-layer "
+         "certificate, diagonal relabeling, comparison with squares_39.json, and all controls of check_39")
+    filed = load("squares_39.json")
+    okf, msg = check_2solssom(filed, 39)
+    need(okf, "squares_39.json: " + msg)
+    need(all(filed[n + "T"] == [list(col) for col in zip(*filed[n])] for n in ("A1", "A2")),
+         "squares_39.json: the stored A1T and A2T are the transposes of A1 and A2")
 
 
 # ------------------------------------------------------------------ v = 135
@@ -329,6 +351,7 @@ if __name__ == "__main__":
     if not selftest():
         FAILS.append("self-test of check_2solssom")
     check_33()
+    check_39()
     check_135()
     check_65()
     check_87()
